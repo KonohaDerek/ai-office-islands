@@ -254,3 +254,10 @@
 .core-send-blocked{margin:0;font-size:11px;line-height:1.6;color:#8a5a12;background:#fdf8ec;border:1px solid #f0d9a8;border-radius:8px;padding:6px 9px}
 .core-composer.is-readonly textarea{cursor:not-allowed}
 .core-composer .composer-bottom>button:disabled{background:#b9c4b2;cursor:not-allowed}
+.avatar.pixel-ready img{image-rendering:pixelated}
+.avatar.pixel:not(.character){background:#e7eee0}
+.avatar-style-field{display:flex;flex-direction:column;gap:8px;margin:0 0 17px;font-size:11px;font-weight:600;color:#5f7068}.avatar-style-field small{font-size:10px;font-weight:400;color:#5f7068}
+.avatar-style-toggle{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid #e5ebdf;border-radius:9px;background:#f4f7ef}
+.avatar-style-toggle button{padding:8px 10px;border-radius:6px;color:#5f7064;font-size:11px;font-weight:600}.avatar-style-toggle button:hover{background:#eaf0e3}
+.avatar-style-toggle button.is-active,.avatar-style-toggle button[aria-pressed=true]{background:#fff;color:#2f5546;box-shadow:0 1px 3px rgba(41,63,58,.14)}
+.avatar-style-toggle button:focus-visible{outline:3px solid #386957;outline-offset:2px}
