@@ -2,7 +2,7 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import ProjectOverview from './ProjectOverview.jsx';
 import {notificationTargetExists} from './notification-utils.mjs';
 import {inferCollaborationMode, makeAgentSystemPrompt, makeDemoAgentReply, selectMentionedAgents, taskStatusLabel} from './group-collaboration.mjs';
-import {formatQuotaDate, initialRoleRuntimeSource, quotaSourceSignature, resolveRoleRuntimeSource} from './quota-utils.mjs';
+import {formatQuotaDate, initialRoleRuntimeSource, quotaSourceSignature, readQuotaCollapsed, resolveRoleRuntimeSource, writeQuotaCollapsed} from './quota-utils.mjs';
 import {isDuplicateNotification} from './notification-utils.mjs';
 import {Island, MagnifyingGlass, Plus, CaretDown, CaretRight, CaretUp, ArrowUpRight, ArrowClockwise, X, ArrowUp, UsersThree, ChatCircleDots, Buildings, Crosshair, Minus, Check, List, Circle, Sparkle, CheckCircle, PencilSimple, UploadSimple, Trash, Bell, ListChecks} from '@phosphor-icons/react';
 import './styles.css';
@@ -150,7 +150,36 @@ function quotaSourceMarkClass(id){return id==='Grok'?'grok-mark':id.startsWith('
 function quotaSourceMark(id){return id==='Grok'?'G':id.startsWith('Claude')?'A':id.startsWith('Codex')?'C':id==='OpenAI'?'O':'H'}
 function quotaResetCountdown(value){const target=Date.parse(value||'');if(!Number.isFinite(target))return'重置時間未提供';const remaining=target-Date.now();if(remaining<=0)return'即將重置';const days=Math.floor(remaining/86400000),hours=Math.floor(remaining%86400000/3600000),minutes=Math.ceil(remaining%3600000/60000);const duration=days?`${days} 天 ${hours} 小時`:hours?`${hours} 小時 ${minutes} 分鐘`:`${minutes} 分鐘`;return`約 ${duration} 後重置 · ${formatQuotaDate(value)}`}
 function quotaRowTooltip({source,window,status}){return window?`${quotaSourceShortName(source.id)} · ${quotaWindowName(window)} 剩餘 ${window.remainingPercent}% · ${quotaResetCountdown(window.resetsAt)}`:`${quotaSourceShortName(source.id)} · ${quotaStatusLabel(status)} · ${source.reason||'目前沒有可讀取的額度資料或重置時間。'}`}
-function QuotaSidebar({rows,onOpen}){return <div className="sidebar-quota" aria-label="已連線 AI 額度">{rows.length===0?<button className="sidebar-quota-empty" type="button" onClick={onOpen}>AI 額度 · 查看</button>:rows.map(row=>{const tooltip=quotaRowTooltip(row),remaining=row.window?.remainingPercent,tone=remaining==null?(row.status==='failed'?'failed':row.status==='unsupported'?'unsupported':row.status==='exhausted'?'critical':'unknown'):remaining<=10?'critical':remaining<=25?'low':'healthy';return <button className={`sidebar-quota-row ${tone}`} type="button" key={row.source.id} onClick={onOpen} title={tooltip} aria-label={tooltip}><span className={`integration-mark quota-source-icon ${quotaSourceMarkClass(row.source.id)}`}>{quotaSourceMark(row.source.id)}</span>{row.window?<><span className="sidebar-quota-meter" role="meter" aria-label={`${quotaSourceShortName(row.source.id)}額度剩餘`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={remaining} aria-valuetext={tooltip}><i style={{width:`${remaining}%`}}/></span><span className="sidebar-quota-value">{remaining}%</span></>:<><span className="sidebar-quota-meter is-unavailable" aria-hidden="true"/><span className="sidebar-quota-value">{quotaStatusLabel(row.status,true)}</span></>}</button>})}</div>}
+function QuotaSidebar({rows,onOpen}) {
+ const [collapsed,setCollapsed]=useState(()=>readQuotaCollapsed());
+ useEffect(()=>{writeQuotaCollapsed(undefined,collapsed)},[collapsed]);
+ return <div className="sidebar-quota" role="group" aria-label="已連線 AI 額度">
+  {rows.length===0?<button className="sidebar-quota-empty" type="button" onClick={onOpen}>AI 額度 · 查看</button>:<>
+   <div className="sidebar-quota-heading">
+    <span>AI 額度</span>
+    <button className="sidebar-quota-toggle" type="button" aria-expanded={!collapsed} aria-controls="sidebar-quota-rows" aria-label={collapsed?'展開 AI 額度':'收合 AI 額度'} title={collapsed?'展開 AI 額度':'收合 AI 額度'} onClick={()=>setCollapsed(value=>!value)}>
+     {collapsed?<CaretRight size={12} weight="bold" aria-hidden="true"/>:<CaretDown size={12} weight="bold" aria-hidden="true"/>}
+    </button>
+   </div>
+   <div className="sidebar-quota-rows" id="sidebar-quota-rows" hidden={collapsed}>
+    {rows.map(row=>{
+     const tooltip=quotaRowTooltip(row),remaining=row.window?.remainingPercent;
+     const tone=remaining==null?(row.status==='failed'?'failed':row.status==='unsupported'?'unsupported':row.status==='exhausted'?'critical':'unknown'):remaining<=10?'critical':remaining<=25?'low':'healthy';
+     return <button className={`sidebar-quota-row ${tone}`} type="button" key={row.source.id} onClick={onOpen} title={tooltip} aria-label={tooltip}>
+      <span className={`integration-mark quota-source-icon ${quotaSourceMarkClass(row.source.id)}`}>{quotaSourceMark(row.source.id)}</span>
+      {row.window?<>
+       <span className="sidebar-quota-meter" role="meter" aria-label={`${quotaSourceShortName(row.source.id)}額度剩餘`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={remaining} aria-valuetext={tooltip}><i style={{width:`${remaining}%`}}/></span>
+       <span className="sidebar-quota-value">{remaining}%</span>
+      </>:<>
+       <span className="sidebar-quota-meter is-unavailable" aria-hidden="true"/>
+       <span className="sidebar-quota-value">{quotaStatusLabel(row.status,true)}</span>
+      </>}
+     </button>
+    })}
+   </div>
+  </>}
+ </div>
+}
 function QuotaPanel({snapshot,busy,error,onRefresh}){
  return <div className="create-form quota-panel">
   <div className="quota-toolbar"><div><strong>已設定的 AI 來源</strong><small>直接顯示供應商回報的額度；不推估帳戶餘額。</small></div><button type="button" onClick={onRefresh} disabled={busy}><ArrowClockwise size={15}/>{busy?'讀取中…':'重新整理'}</button></div>
