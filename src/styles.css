@@ -265,3 +265,62 @@
 .avatar-style-toggle button{padding:8px 10px;border-radius:6px;color:#5f7064;font-size:11px;font-weight:600}.avatar-style-toggle button:hover{background:#eaf0e3}
 .avatar-style-toggle button.is-active,.avatar-style-toggle button[aria-pressed=true]{background:#fff;color:#2f5546;box-shadow:0 1px 3px rgba(41,63,58,.14)}
 .avatar-style-toggle button:focus-visible{outline:3px solid #386957;outline-offset:2px}
+
+/* Office-only removal confirmation reuses the existing modal and form. */
+.confirm-dialog{width:min(440px,100%)}
+.confirm-dialog .dialog-header>div{min-width:0}
+.confirm-dialog .dialog-header h2{overflow-wrap:anywhere;line-height:1.5}
+.remove-confirm-icon{background:#f8ece7;color:#a14f3d}
+.remove-confirm p{margin:0 0 12px;color:#5f6f5c;font-size:12px;line-height:1.75;overflow-wrap:anywhere}
+.remove-confirm-list{margin:0 0 12px;padding:8px 12px 8px 26px;border:1px solid #ecd9cf;border-radius:8px;background:#fdf6f3;color:#7b5446;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.remove-confirm-actions>button{min-height:44px}
+.remove-confirm-actions>button:not(.danger-button){color:#5f6f5c;font-size:12px}
+.remove-confirm-actions>button.danger-button{padding:10px 14px;border:1px solid #a14f3d;border-radius:8px;background:#a14f3d;color:#fff;font-size:12px;font-weight:600}
+.remove-confirm-actions>button.danger-button:hover{background:#873e2f;border-color:#873e2f;color:#fff}
+
+@media(max-width:640px){
+ .sidebar .brand{padding:11px 16px;gap:9px}
+ .sidebar .brand-symbol{width:32px;height:32px;border-radius:10px}
+ .sidebar .brand-symbol svg{width:20px;height:20px}
+ .sidebar .brand strong{font-size:16px}
+ .sidebar .brand-copy>span{font-size:11px;margin-top:1px;color:#5f6f5c}
+ .sidebar .version{font-size:11px;color:#5f6f5c}
+ .office-nav{margin:0 12px 8px;padding:8px 12px;min-height:40px;gap:8px;font-size:11px}
+ .search{margin:0 12px 8px;padding:7px 9px;min-height:40px;color:#5f6f5c}
+ .search input,.search input::placeholder{font-size:11px;color:#5f6f5c}
+ .sidebar-scroll{padding:0 10px 8px}
+ .sidebar-scroll .section-label{padding:0 6px;min-height:24px;font-size:11px;color:#5f6f5c}
+ .sidebar-scroll .section-label>span,.sidebar-scroll .source-directory-action{font-size:11px;color:#5f6f5c}
+ .favorites{gap:6px;padding:4px 0 8px}
+ .favorites .favorite-item>button:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:7px;row-gap:1px;align-content:center;min-width:0;min-height:44px;padding:4px 6px;border-radius:9px;text-align:left}
+ .favorite-item:has(.favorite-remove)>button:first-child{padding-right:44px}
+ .favorite-face{grid-row:1/3}
+ .favorite-face .avatar{width:32px!important;height:32px!important}
+ .favorite-face i{bottom:0;right:0;width:8px;height:8px}
+ .favorites strong{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+ .favorites small{display:none}
+ .sidebar .agent-status,.sidebar .agent-status.favorite-status{font-size:11px;margin-top:0}
+ .favorite-item .favorite-remove{top:50%;right:0;transform:translateY(-50%)}
+ .nav-section{margin:0 0 8px}
+ .section-heading{min-height:40px;padding:4px 6px;font-size:11px;color:#5f6f5c}
+ .section-heading small{font-size:11px;color:#5f6f5c}
+ .room-link{min-height:44px;padding:4px 7px;gap:9px}
+ .room-link .group-avatar{width:32px;height:32px}
+ .room-link .group-avatar .avatar{width:20px!important;height:20px!important}
+ .room-link .group-avatar .avatar:nth-child(3){left:6px}
+ .room-copy strong{margin-bottom:2px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .room-copy small{max-width:none;font-size:11px;color:#5f6f5c}
+ .sidebar .unread{font-size:11px;color:#465f43}
+ .member-link{min-height:44px;padding:4px 7px;gap:8px;font-size:11px}
+ .member-link .avatar{width:28px!important;height:28px!important}
+ .member-link>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis}
+ .member-link small{margin-top:1px;font-size:11px;color:#5f6f5c}
+ .new-actions{margin:6px 12px 8px}
+ .new-actions .new-group,.new-role{min-height:40px;padding:8px 4px;font-size:11px;color:#5f6f5c}
+ .profile{padding:8px 16px;gap:8px}
+ .profile-avatar{width:26px;height:26px;font-size:11px}
+ .profile strong,.profile small,.prototype-label{font-size:11px;color:#5f6f5c}
+ .sidebar-scroll .remove-item{min-width:40px;min-height:40px;scroll-margin-block:20px;color:#8a4636;opacity:1}
+ .remove-confirm-actions{flex-direction:column}
+ .remove-confirm-actions>button{width:100%;min-height:44px}
+}
