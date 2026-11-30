@@ -48,6 +48,7 @@ test('missing reset dates stay unknown instead of becoming the Unix epoch', asyn
 
 test('quota collapsed preference stores only a strict boolean under its own key', async (t) => {
   const {QUOTA_COLLAPSED_KEY, readQuotaCollapsed, writeQuotaCollapsed} = await import('../src/quota-utils.mjs');
+  assert.equal(QUOTA_COLLAPSED_KEY, 'office-quota-collapsed');
   const values = new Map();
   const storage = {
     getItem: key => values.get(key) ?? null,

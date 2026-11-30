@@ -139,7 +139,7 @@
 .quota-source-note a{color:#54775a;font-size:10px;text-decoration:underline;text-underline-offset:2px}
 .quota-empty{padding:18px;border:1px dashed #d7e0d5;border-radius:9px;color:#788779;font-size:11px;line-height:1.7;text-align:center}
 .quota-footnote{margin:0;padding:3px 2px 0}
-@media(max-width:640px){.quota-panel{max-height:calc(100dvh - 110px);padding:14px;gap:10px}.quota-source{padding:10px}.quota-source-heading{gap:7px}.quota-source-heading .integration-mark{width:30px;height:30px}.quota-source-heading>div strong{font-size:10px}.quota-source-heading>div small{font-size:8px}.quota-live,.quota-unavailable{font-size:8px;padding:4px 5px}.quota-windows{grid-template-columns:1fr}.quota-toolbar strong{font-size:11px}.quota-source-note{padding-left:37px}.top-actions{gap:6px}.sidebar-quota{max-height:116px;padding:6px 12px 10px}}
+@media(max-width:640px){.quota-panel{max-height:calc(100dvh - 110px);padding:14px;gap:10px}.quota-source{padding:10px}.quota-source-heading{gap:7px}.quota-source-heading .integration-mark{width:30px;height:30px}.quota-source-heading>div strong{font-size:10px}.quota-source-heading>div small{font-size:8px}.quota-live,.quota-unavailable{font-size:8px;padding:4px 5px}.quota-windows{grid-template-columns:1fr}.quota-toolbar strong{font-size:11px}.quota-source-note{padding-left:37px}.top-actions{gap:6px}.sidebar-quota{max-height:144px;padding:6px 12px 10px}}
 
 /* Cross-agent notification center */
 .notification-bell{position:relative;width:34px;height:34px;display:grid;place-items:center;border:1px solid #e4e9df;border-radius:9px;background:#fffefb;color:#6b7b68}
