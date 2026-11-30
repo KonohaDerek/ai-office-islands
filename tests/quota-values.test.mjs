@@ -45,3 +45,48 @@ test('missing reset dates stay unknown instead of becoming the Unix epoch', asyn
   assert.equal(formatQuotaDate(''), '供應商未提供');
   assert.equal(formatQuotaDate('not-a-date'), '供應商未提供');
 });
+
+test('quota collapsed preference stores only a strict boolean under its own key', async (t) => {
+  const {QUOTA_COLLAPSED_KEY, readQuotaCollapsed, writeQuotaCollapsed} = await import('../src/quota-utils.mjs');
+  assert.equal(QUOTA_COLLAPSED_KEY, 'office-quota-collapsed');
+  const values = new Map();
+  const storage = {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+  };
+
+  await t.test('missing preference defaults to expanded', () => {
+    assert.equal(readQuotaCollapsed(storage), false);
+  });
+
+  await t.test('true and false round trip', () => {
+    for (const collapsed of [true, false]) {
+      writeQuotaCollapsed(storage, collapsed);
+      assert.equal(values.get(QUOTA_COLLAPSED_KEY), String(collapsed));
+      assert.equal(readQuotaCollapsed(storage), collapsed);
+    }
+  });
+
+  await t.test('objects and strings store false and no extra keys', () => {
+    for (const value of [{quota: 75, token: 'fake'}, 'true', 'false']) {
+      writeQuotaCollapsed(storage, value);
+      assert.deepEqual([...values], [[QUOTA_COLLAPSED_KEY, 'false']]);
+    }
+  });
+
+  await t.test('malformed JSON and non-boolean values default to expanded', () => {
+    for (const value of ['{bad', '"true"', '1', 'null', '{}', '[]']) {
+      storage.setItem(QUOTA_COLLAPSED_KEY, value);
+      assert.equal(readQuotaCollapsed(storage), false);
+    }
+  });
+
+  await t.test('storage exceptions never escape', () => {
+    const unavailable = {
+      getItem() { throw new Error('storage unavailable'); },
+      setItem() { throw new Error('storage unavailable'); },
+    };
+    assert.equal(readQuotaCollapsed(unavailable), false);
+    assert.doesNotThrow(() => writeQuotaCollapsed(unavailable, true));
+  });
+});

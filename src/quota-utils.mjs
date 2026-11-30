@@ -1,3 +1,19 @@
+export const QUOTA_COLLAPSED_KEY = 'office-quota-collapsed';
+
+export function readQuotaCollapsed(storage) {
+  try {
+    return JSON.parse((storage ?? globalThis.localStorage).getItem(QUOTA_COLLAPSED_KEY)) === true;
+  } catch {
+    return false;
+  }
+}
+
+export function writeQuotaCollapsed(storage, collapsed) {
+  try {
+    (storage ?? globalThis.localStorage).setItem(QUOTA_COLLAPSED_KEY, JSON.stringify(collapsed === true));
+  } catch {}
+}
+
 const liveRuntimeSources = new Set(['Hermes', 'Grok', 'Claude', 'OpenAI', 'ClaudeOAuth', 'CodexOAuth']);
 
 export function initialRoleRuntimeSource(activeSource, providers) {
