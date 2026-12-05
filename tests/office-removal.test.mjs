@@ -23,17 +23,37 @@ test('membership updates and removals remain scoped when offices share a group i
   assert.deepEqual(readGroupMembers(updated, 'office-a', group), []);
 });
 
-test('legacy memberships migrate once to the owning office, preserving scoped data', () => {
+test('legacy memberships migrate to every owning office, preserving scoped data', () => {
   const legacy = {shared: ['b'], solo: []};
   const imported = {...groups[1], officeId: 'imported'};
   const migrated = migrateGroupMemberOverrides(legacy, [imported, {...imported, officeId: 'other'}, groups[0]], 'default');
   assert.deepEqual(readGroupMembers(migrated, 'imported', imported), ['b']);
-  assert.deepEqual(readGroupMembers(migrated, 'other', imported), ['a', 'b']);
+  assert.deepEqual(readGroupMembers(migrated, 'other', imported), ['b']);
+  assert.notStrictEqual(readGroupMembers(migrated, 'imported', imported), readGroupMembers(migrated, 'other', imported));
+  assert.equal(Object.hasOwn(migrated, 'shared'), false);
+  assert.equal(Object.hasOwn(migrated, 'solo'), false);
   assert.deepEqual(readGroupMembers(migrated, 'default', groups[0]), []);
   assert.deepEqual(legacy, {shared: ['b'], solo: []});
   assert.deepEqual(migrateGroupMemberOverrides(migrated, [imported], 'default'), migrated);
   const scoped = {...legacy, [groupMembershipKey('imported', 'shared')]: ['a']};
-  assert.deepEqual(readGroupMembers(migrateGroupMemberOverrides(scoped, [imported], 'default'), 'imported', imported), ['a']);
+  const scopedMigration = migrateGroupMemberOverrides(scoped, [imported, {...imported, officeId: 'other'}], 'default');
+  assert.deepEqual(readGroupMembers(scopedMigration, 'imported', imported), ['a']);
+  assert.deepEqual(readGroupMembers(scopedMigration, 'other', imported), ['b']);
+});
+
+test('removing a member after legacy migration leaves the other office membership intact', () => {
+  const group = groups[1];
+  const officeGroups = ['office-a', 'office-b'].map(officeId => ({...group, officeId}));
+  const legacy = {shared: ['a', 'b', 'c']};
+  const migrated = migrateGroupMemberOverrides(legacy, officeGroups, 'default');
+  for (const officeGroup of officeGroups) {
+    assert.deepEqual(readGroupMembers(migrated, officeGroup.officeId, officeGroup), ['a', 'b', 'c']);
+  }
+  const plan = planOfficeRemoval('bot', bot, [{...officeGroups[0], members: readGroupMembers(migrated, 'office-a', group)}]);
+  const updated = {...migrated, [groupMembershipKey('office-a', group.id)]: plan.memberships[0].members};
+  assert.deepEqual(readGroupMembers(updated, 'office-a', group), ['b', 'c']);
+  assert.deepEqual(readGroupMembers(updated, 'office-b', group), ['a', 'b', 'c']);
+  assert.deepEqual(legacy, {shared: ['a', 'b', 'c']});
 });
 
 test('removing a bot plans only linked orphan groups and sessions without mutating input', () => {

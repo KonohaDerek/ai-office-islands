@@ -4,13 +4,11 @@ export function groupMembershipKey(officeId, groupId) {
 
 export function migrateGroupMemberOverrides(overrides, groups, defaultOfficeId) {
   const result = {...overrides};
-  const migrated = new Set();
   for (const group of groups) {
-    if (migrated.has(group.id) || !Array.isArray(overrides[group.id])) continue;
+    if (!Array.isArray(overrides[group.id])) continue;
     const key = groupMembershipKey(group.officeId || defaultOfficeId, group.id);
-    if (!Array.isArray(result[key])) result[key] = overrides[group.id];
+    if (!Array.isArray(result[key])) result[key] = [...overrides[group.id]];
     delete result[group.id];
-    migrated.add(group.id);
   }
   return result;
 }
