@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {planOfficeRemoval, removalConfirmCopy, groupMembershipKey, readGroupMembers, migrateGroupMemberOverrides} from '../src/office-removal.mjs';
+import {planOfficeRemoval, removalConfirmCopy, groupMembershipKey, readGroupMembers, migrateGroupMemberOverrides, clearGroupMemberOverrides} from '../src/office-removal.mjs';
 
 const bot = {id: 'a', name: '測試夥伴'};
 const groups = [
@@ -88,4 +88,20 @@ test('confirmation copy names the item and preserves office scope and retained d
     assert.match(copy.scope, /只會從這個辦公室移除/);
     assert.equal(copy.keep, '聊天紀錄和來源資料都會保留。');
   }
+});
+
+test('reimporting a group drops only the active office membership override', () => {
+  const solo = groups[0];
+  const plan = planOfficeRemoval('bot', bot, [solo]);
+  assert.deepEqual(plan.groups, ['solo']);
+  const overrides = {
+    ...Object.fromEntries(plan.memberships.map(group => [groupMembershipKey('office-a', group.id), group.members])),
+    [groupMembershipKey('office-b', solo.id)]: ['b'],
+  };
+  assert.deepEqual(readGroupMembers(overrides, 'office-a', solo), []);
+  const snapshot = structuredClone(overrides);
+  const cleared = clearGroupMemberOverrides(overrides, 'office-a', [solo.id]);
+  assert.deepEqual(readGroupMembers(cleared, 'office-a', solo), ['a']);
+  assert.deepEqual(readGroupMembers(cleared, 'office-b', solo), ['b']);
+  assert.deepEqual(overrides, snapshot);
 });

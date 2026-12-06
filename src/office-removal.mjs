@@ -17,6 +17,12 @@ export function readGroupMembers(overrides, officeId, group) {
   return overrides[groupMembershipKey(officeId, group.id)] ?? group.members;
 }
 
+export function clearGroupMemberOverrides(overrides, officeId, groupIds) {
+  const result = {...overrides};
+  for (const groupId of groupIds) delete result[groupMembershipKey(officeId, groupId)];
+  return result;
+}
+
 export function planOfficeRemoval(kind, item, groups) {
   const memberships = kind === 'bot'
     ? groups.filter(group => group.members.includes(item.id)).map(group => ({

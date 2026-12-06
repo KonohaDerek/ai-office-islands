@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {planOfficeRemoval, removalConfirmCopy, groupMembershipKey, readGroupMembers, migrateGroupMemberOverrides} from './office-removal.mjs';
+import {planOfficeRemoval, removalConfirmCopy, groupMembershipKey, readGroupMembers, migrateGroupMemberOverrides, clearGroupMemberOverrides} from './office-removal.mjs';
 import ProjectOverview from './ProjectOverview.jsx';
 import {pixelAvatarAsset, readAvatarStyles, saveAvatarStyle} from './avatar-style-utils.mjs';
 import {notificationTargetExists} from './notification-utils.mjs';
@@ -417,7 +417,7 @@ export function App(){
     return {group:{id,officeId:activeOffice.id,section,name:session.title,members:[agentId],preview:history.at(-1)?.text||session.preview||'Hermes 工作階段已匯入。',unread:0,hermesSessionId:session.id},history};
    }).filter(Boolean);
    if(!imported.length)throw new Error('沒有可匯入的工作階段，請重新讀取清單。');
-   addBotsToOffice(agents);clearRemoved(activeOffice.id,'sessions',imported.map(row=>row.group.hermesSessionId));setOfficeSource(v=>({...v,[activeOffice.id]:'Hermes'}));
+   addBotsToOffice(agents);clearRemoved(activeOffice.id,'sessions',imported.map(row=>row.group.hermesSessionId));const importedGroupIds=imported.map(row=>row.group.id);clearRemoved(activeOffice.id,'groups',importedGroupIds);setGroupMemberOverrides(current=>clearGroupMemberOverrides(current,activeOffice.id,importedGroupIds));setOfficeSource(v=>({...v,[activeOffice.id]:'Hermes'}));
    setExtraGroups(previous=>{const next=[...previous];for(const row of imported){const index=next.findIndex(group=>group.id===row.group.id);if(index<0)next.push(row.group);else next[index]={...next[index],...row.group}}return next});
    setExtraSections(previous=>[...new Set([...previous,...imported.map(row=>row.group.section)])]);
    setMessages(previous=>{const next={...previous};for(const row of imported)if(row.history.length&&!next[row.group.id]?.length)next[row.group.id]=row.history;return next});
