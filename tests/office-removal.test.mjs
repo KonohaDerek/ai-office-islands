@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {planOfficeRemoval, removalConfirmCopy, groupMembershipKey, readGroupMembers, migrateGroupMemberOverrides, clearGroupMemberOverrides} from '../src/office-removal.mjs';
+import {planOfficeRemoval, removalConfirmCopy, groupMembershipKey, readGroupMembers, migrateGroupMemberOverrides, restoreReimportedGroupOverrides} from '../src/office-removal.mjs';
 
 const bot = {id: 'a', name: '測試夥伴'};
 const groups = [
@@ -90,18 +90,36 @@ test('confirmation copy names the item and preserves office scope and retained d
   }
 });
 
-test('reimporting a group drops only the active office membership override', () => {
-  const solo = groups[0];
-  const plan = planOfficeRemoval('bot', bot, [solo]);
-  assert.deepEqual(plan.groups, ['solo']);
+test('bot confirmation always explains orphan group removal; group confirmation does not', () => {
+  const withOrphans = removalConfirmCopy('bot', bot, planOfficeRemoval('bot', bot, groups));
+  const withoutOrphans = removalConfirmCopy('bot', bot, planOfficeRemoval('bot', bot, [groups[2]]));
+  assert.equal(withOrphans.orphanNote, '移除後沒有成員的群組也會一起從這個辦公室移除。');
+  assert.match(withoutOrphans.orphanNote, /沒有成員的群組也會一起從這個辦公室移除/);
+  assert.match(withoutOrphans.orphanNote, /目前沒有群組會因此變成空的/);
+  assert.equal(removalConfirmCopy('group', groups[0], planOfficeRemoval('group', groups[0], groups)).orphanNote, undefined);
+});
+
+test('reimport keeps manual membership edits on groups that were not removed', () => {
+  const group = groups[1];
+  const overrides = {[groupMembershipKey('office-a', group.id)]: ['a', 'x', 'y']};
+  const restored = restoreReimportedGroupOverrides(overrides, 'office-a', [group], {groups: [], sessions: []});
+  assert.deepEqual(readGroupMembers(restored, 'office-a', group), ['a', 'x', 'y']);
+  assert.deepEqual(readGroupMembers(restoreReimportedGroupOverrides(overrides, 'office-a', [group]), 'office-a', group), ['a', 'x', 'y']);
+});
+
+test('reimport restores tombstoned or emptied groups only in the active office', () => {
+  const [solo, shared, other] = groups;
   const overrides = {
-    ...Object.fromEntries(plan.memberships.map(group => [groupMembershipKey('office-a', group.id), group.members])),
+    [groupMembershipKey('office-a', solo.id)]: ['x'],
+    [groupMembershipKey('office-a', shared.id)]: ['x'],
+    [groupMembershipKey('office-a', other.id)]: [],
     [groupMembershipKey('office-b', solo.id)]: ['b'],
   };
-  assert.deepEqual(readGroupMembers(overrides, 'office-a', solo), []);
   const snapshot = structuredClone(overrides);
-  const cleared = clearGroupMemberOverrides(overrides, 'office-a', [solo.id]);
-  assert.deepEqual(readGroupMembers(cleared, 'office-a', solo), ['a']);
-  assert.deepEqual(readGroupMembers(cleared, 'office-b', solo), ['b']);
+  const restored = restoreReimportedGroupOverrides(overrides, 'office-a', [solo, shared, other], {groups: [solo.id], sessions: [shared.hermesSessionId]});
+  assert.deepEqual(readGroupMembers(restored, 'office-a', solo), solo.members);
+  assert.deepEqual(readGroupMembers(restored, 'office-a', shared), shared.members);
+  assert.deepEqual(readGroupMembers(restored, 'office-a', other), other.members);
+  assert.deepEqual(readGroupMembers(restored, 'office-b', solo), ['b']);
   assert.deepEqual(overrides, snapshot);
 });

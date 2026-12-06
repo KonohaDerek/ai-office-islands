@@ -17,9 +17,15 @@ export function readGroupMembers(overrides, officeId, group) {
   return overrides[groupMembershipKey(officeId, group.id)] ?? group.members;
 }
 
-export function clearGroupMemberOverrides(overrides, officeId, groupIds) {
+export function restoreReimportedGroupOverrides(overrides, officeId, groups, removedRecord = {}) {
   const result = {...overrides};
-  for (const groupId of groupIds) delete result[groupMembershipKey(officeId, groupId)];
+  for (const group of groups) {
+    const key = groupMembershipKey(officeId, group.id);
+    const restored = removedRecord.groups?.includes(group.id)
+      || (group.hermesSessionId && removedRecord.sessions?.includes(group.hermesSessionId))
+      || (Array.isArray(result[key]) && result[key].length === 0);
+    if (restored) delete result[key];
+  }
   return result;
 }
 
@@ -46,6 +52,9 @@ export function removalConfirmCopy(kind, item, plan) {
     title: `移除${kind === 'bot' ? '夥伴' : '群組'}「${item.name}」？`,
     scope: `「${item.name}」只會從這個辦公室移除。`,
     keep: '聊天紀錄和來源資料都會保留。',
+    orphanNote: kind === 'bot'
+      ? (plan.orphans.length ? '移除後沒有成員的群組也會一起從這個辦公室移除。' : '移除後沒有成員的群組也會一起從這個辦公室移除；目前沒有群組會因此變成空的。')
+      : undefined,
     removed: `「${item.name}」已從此辦公室移除${plan.orphans.length ? `，並移除 ${plan.orphans.length} 個無成員群組` : ''}。聊天紀錄和來源資料都會保留。`,
   };
 }
