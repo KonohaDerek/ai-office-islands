@@ -123,3 +123,16 @@ test('reimport restores tombstoned or emptied groups only in the active office',
   assert.deepEqual(readGroupMembers(restored, 'office-b', solo), ['b']);
   assert.deepEqual(overrides, snapshot);
 });
+
+test('reimport returns office-removed bots to a kept override without dropping manual edits', () => {
+  const group = groups[1];
+  const overrides = {[groupMembershipKey('office-a', group.id)]: ['b'], [groupMembershipKey('office-b', group.id)]: ['b']};
+  const snapshot = structuredClone(overrides);
+  const restored = restoreReimportedGroupOverrides(overrides, 'office-a', [group], {bots: ['a']});
+  assert.deepEqual(readGroupMembers(restored, 'office-a', group), ['b', 'a']);
+  assert.deepEqual(readGroupMembers(restored, 'office-b', group), ['b']);
+  assert.deepEqual(readGroupMembers(restoreReimportedGroupOverrides(overrides, 'office-a', [group], {}), 'office-a', group), ['b']);
+  assert.deepEqual(overrides, snapshot);
+  const manual = {[groupMembershipKey('office-a', group.id)]: ['a', 'x']};
+  assert.deepEqual(readGroupMembers(restoreReimportedGroupOverrides(manual, 'office-a', [group], {bots: ['a']}), 'office-a', group), ['a', 'x']);
+});

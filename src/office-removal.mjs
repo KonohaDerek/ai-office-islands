@@ -25,6 +25,10 @@ export function restoreReimportedGroupOverrides(overrides, officeId, groups, rem
       || (group.hermesSessionId && removedRecord.sessions?.includes(group.hermesSessionId))
       || (Array.isArray(result[key]) && result[key].length === 0);
     if (restored) delete result[key];
+    else if (Array.isArray(result[key])) {
+      const returning = group.members.filter(id => removedRecord.bots?.includes(id) && !result[key].includes(id));
+      if (returning.length) result[key] = [...result[key], ...returning];
+    }
   }
   return result;
 }
