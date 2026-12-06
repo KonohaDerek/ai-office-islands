@@ -417,7 +417,7 @@ export function App(){
     return {group:{id,officeId:activeOffice.id,section,name:session.title,members:[agentId],preview:history.at(-1)?.text||session.preview||'Hermes 工作階段已匯入。',unread:0,hermesSessionId:session.id},history};
    }).filter(Boolean);
    if(!imported.length)throw new Error('沒有可匯入的工作階段，請重新讀取清單。');
-   addBotsToOffice(agents);clearRemoved(activeOffice.id,'sessions',imported.map(row=>row.group.hermesSessionId));clearRemoved(activeOffice.id,'groups',imported.map(row=>row.group.id));setGroupMemberOverrides(current=>restoreReimportedGroupOverrides(current,activeOffice.id,imported.map(row=>row.group),removedForOffice));setOfficeSource(v=>({...v,[activeOffice.id]:'Hermes'}));
+   addBotsToOffice(agents);clearRemoved(activeOffice.id,'sessions',imported.map(row=>row.group.hermesSessionId));clearRemoved(activeOffice.id,'groups',imported.map(row=>row.group.id));setGroupMemberOverrides(current=>restoreReimportedGroupOverrides(current,activeOffice.id,imported.map(row=>row.group)));setOfficeSource(v=>({...v,[activeOffice.id]:'Hermes'}));
    setExtraGroups(previous=>{const next=[...previous];for(const row of imported){const index=next.findIndex(group=>group.id===row.group.id);if(index<0)next.push(row.group);else next[index]={...next[index],...row.group}}return next});
    setExtraSections(previous=>[...new Set([...previous,...imported.map(row=>row.group.section)])]);
    setMessages(previous=>{const next={...previous};for(const row of imported)if(row.history.length&&!next[row.group.id]?.length)next[row.group.id]=row.history;return next});
@@ -462,7 +462,7 @@ export function App(){
     return {group,bots,history};
    }).filter(row=>row.bots.length);
    if(!imported.length)throw new Error('沒有取得可匯入的 Codex 對話內容，請重新讀取清單。');
-   addBotsToOffice(imported.flatMap(row=>row.bots));clearRemoved(activeOffice.id,'bots',imported.flatMap(row=>row.bots.map(bot=>bot.id)));clearRemoved(activeOffice.id,'groups',imported.map(row=>row.group.id));setGroupMemberOverrides(current=>restoreReimportedGroupOverrides(current,activeOffice.id,imported.map(row=>row.group),removedForOffice));
+   addBotsToOffice(imported.flatMap(row=>row.bots));clearRemoved(activeOffice.id,'bots',imported.flatMap(row=>row.bots.map(bot=>bot.id)));clearRemoved(activeOffice.id,'groups',imported.map(row=>row.group.id));setGroupMemberOverrides(current=>restoreReimportedGroupOverrides(current,activeOffice.id,imported.map(row=>row.group)));
    setExtraGroups(previous=>{const next=[...previous];for(const row of imported){const index=next.findIndex(group=>group.id===row.group.id);if(index<0)next.push(row.group);else next[index]={...next[index],...row.group}}return next});
    setExtraSections(previous=>[...new Set([...previous,...imported.map(row=>row.group.section)])]);
    setMessages(previous=>{const next={...previous};for(const row of imported)if(row.history.length&&!next[row.group.id]?.length)next[row.group.id]=row.history;return next});

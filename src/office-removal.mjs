@@ -17,18 +17,13 @@ export function readGroupMembers(overrides, officeId, group) {
   return overrides[groupMembershipKey(officeId, group.id)] ?? group.members;
 }
 
-export function restoreReimportedGroupOverrides(overrides, officeId, groups, removedRecord = {}) {
+export function restoreReimportedGroupOverrides(overrides, officeId, groups) {
   const result = {...overrides};
   for (const group of groups) {
     const key = groupMembershipKey(officeId, group.id);
-    const restored = removedRecord.groups?.includes(group.id)
-      || (group.hermesSessionId && removedRecord.sessions?.includes(group.hermesSessionId))
-      || (Array.isArray(result[key]) && result[key].length === 0);
-    if (restored) delete result[key];
-    else if (Array.isArray(result[key])) {
-      const returning = group.members.filter(id => removedRecord.bots?.includes(id) && !result[key].includes(id));
-      if (returning.length) result[key] = [...result[key], ...returning];
-    }
+    if (!Array.isArray(result[key])) continue;
+    if (result[key].length === 0) delete result[key];
+    else result[key] = [...new Set([...result[key], ...group.members])];
   }
   return result;
 }
